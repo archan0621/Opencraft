@@ -17,6 +17,7 @@ import java.util.List;
 import kr.co.opencraft.engine.OpenCraftGame;
 import kr.co.opencraft.entity.Pig;
 import kr.co.opencraft.input.InputHandler;
+import kr.co.opencraft.render.PigRenderer;
 import kr.co.opencraft.ui.Hotbar;
 import kr.co.opencraft.ui.HotbarRenderer;
 import kr.co.voxelite.engine.VoxeliteEngine;
@@ -37,6 +38,7 @@ public class GameScreen implements Screen {
     private InputHandler inputHandler;
     private OpenCraftCameraController cameraController;
     private HotbarRenderer hotbarRenderer;
+    private PigRenderer pigRenderer;
     private Stage pauseStage;
     private Skin pauseSkin;
     private boolean paused;
@@ -78,6 +80,7 @@ public class GameScreen implements Screen {
         Hotbar hotbar = new Hotbar(OpenCraftBlockRegistry.blocks(), BlockTypes.ORIGIN_STONE);
         inputHandler = new InputHandler(clientEngine, player, hotbar);
         hotbarRenderer = new HotbarRenderer(hotbar, "texture/block-trees.png");
+        pigRenderer = new PigRenderer();
         createPauseMenu();
         Gdx.input.setInputProcessor(inputHandler);
         
@@ -210,6 +213,9 @@ public class GameScreen implements Screen {
         if (hotbarRenderer != null) {
             hotbarRenderer.dispose();
         }
+        if (pigRenderer != null) {
+            pigRenderer.dispose();
+        }
         if (pauseStage != null) {
             pauseStage.dispose();
         }
@@ -226,6 +232,7 @@ public class GameScreen implements Screen {
 
     private void renderWorldAndHotbar() {
         clientEngine.render();
+        pigRenderer.render(clientEngine.getCamera(), pigList);
         hotbarRenderer.render(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
 
