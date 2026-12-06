@@ -8,11 +8,11 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector3;
 import java.util.Collection;
-import kr.co.voxelite.entity.Player;
+import kr.co.opencraft.entity.OpenCraftPlayer;
 import kr.co.voxelient.camera.FPSCamera;
 
 public class RemotePlayerRenderer {
-    private static final float MODEL_HEIGHT = Player.HEIGHT;
+    private static final float MODEL_HEIGHT = OpenCraftPlayer.BODY_HEIGHT;
     private static final float MODEL_SCALE = MODEL_HEIGHT / 32f;
     private static final float HEAD_SIZE = 8f * MODEL_SCALE;
     private static final float BODY_WIDTH = 8f * MODEL_SCALE;

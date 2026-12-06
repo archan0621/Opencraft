@@ -8,12 +8,15 @@ import kr.co.voxelite.entity.Player;
  * Extends Voxelite engine's base Player with game-specific features.
  */
 public class OpenCraftPlayer extends Player {
+    public static final float BODY_HEIGHT = 1.8f;
+    private static final float BODY_WIDTH = 0.6f;
+    private static final float CAMERA_HEIGHT = 1.62f;
     private boolean flyMode = false;
     
     public static final float FLY_SPEED = 8f;
     
     public OpenCraftPlayer(Vector3 startPosition) {
-        super(startPosition);
+        super(startPosition, BODY_WIDTH, BODY_HEIGHT, CAMERA_HEIGHT);
     }
     
     /**

@@ -44,6 +44,15 @@ test {
     useJUnitPlatform()
 }
 
-tasks.withType(JavaExec) {
+tasks.named('run', JavaExec) {
     jvmArgs "-XstartOnFirstThread"
+}
+
+tasks.register('runServer', JavaExec) {
+    group = 'application'
+    description = 'Starts the headless OpenCraft server.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'kr.co.opencraft.OpenCraftServer'
+    // Keep the existing server save location when starting through the composite build.
+    workingDir = gradle.includedBuild('voxeliver').projectDir
 }
