@@ -1,7 +1,16 @@
 package kr.co.opencraft.screen;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import kr.co.opencraft.engine.OpenCraftGame;
 import kr.co.opencraft.input.InputHandler;
 import kr.co.opencraft.ui.Hotbar;
@@ -24,6 +33,11 @@ public class GameScreen implements Screen {
     private InputHandler inputHandler;
     private OpenCraftCameraController cameraController;
     private HotbarRenderer hotbarRenderer;
+    private Stage pauseStage;
+    private Skin pauseSkin;
+    private boolean paused;
+    private boolean exitRequested;
+    private boolean disposed;
 
     public GameScreen(OpenCraftGame game, VoxeliteEngine engine, OpenCraftPlayer player) {
         this.game = game;
@@ -58,6 +72,7 @@ public class GameScreen implements Screen {
         Hotbar hotbar = new Hotbar(OpenCraftBlockRegistry.blocks(), BlockTypes.ORIGIN_STONE);
         inputHandler = new InputHandler(clientEngine, player, hotbar);
         hotbarRenderer = new HotbarRenderer(hotbar, "texture/block-trees.png");
+        createPauseMenu();
         Gdx.input.setInputProcessor(inputHandler);
         
         cameraController = new OpenCraftCameraController(
@@ -75,16 +90,37 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
+        boolean pauseToggled = false;
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            setPaused(!paused);
+            pauseToggled = true;
+        }
+
+        if (paused) {
+            renderWorldAndHotbar();
+            pauseStage.act(delta);
+            pauseStage.draw();
+            if (exitRequested) {
+                exitToMenu();
+            }
+            return;
+        }
+
+        if (pauseToggled) {
+            renderWorldAndHotbar();
+            return;
+        }
+
         long frameStart = PerformanceLogger.now();
         
         clientEngine.update(delta);
+
         long afterUpdate = PerformanceLogger.now();
         
         inputHandler.handleInput(delta);  // Pass delta for timing
         long afterInput = PerformanceLogger.now();
         
-        clientEngine.render();
-        hotbarRenderer.render(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        renderWorldAndHotbar();
         long afterRender = PerformanceLogger.now();
         
         int frame = PerformanceLogger.tickFrame();
@@ -110,6 +146,9 @@ public class GameScreen implements Screen {
         if (clientEngine != null && clientEngine.isInitialized()) {
             clientEngine.resize(width, height);
         }
+        if (pauseStage != null) {
+            pauseStage.getViewport().update(width, height, true);
+        }
     }
 
     @Override
@@ -120,16 +159,26 @@ public class GameScreen implements Screen {
 
     @Override
     public void hide() {
-        if (Gdx.input.getInputProcessor() == inputHandler) {
+        if (Gdx.input.getInputProcessor() == inputHandler || Gdx.input.getInputProcessor() == pauseStage) {
             Gdx.input.setInputProcessor(null);
         }
     }
 
     @Override
     public void dispose() {
+        if (disposed) {
+            return;
+        }
+        disposed = true;
         hide();
         if (hotbarRenderer != null) {
             hotbarRenderer.dispose();
+        }
+        if (pauseStage != null) {
+            pauseStage.dispose();
+        }
+        if (pauseSkin != null) {
+            pauseSkin.dispose();
         }
         if (clientEngine != null) {
             clientEngine.dispose();
@@ -137,5 +186,61 @@ public class GameScreen implements Screen {
         if (coreEngine != null) {
             coreEngine.dispose();
         }
+    }
+
+    private void renderWorldAndHotbar() {
+        clientEngine.render();
+        hotbarRenderer.render(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+    }
+
+    private void createPauseMenu() {
+        pauseStage = new Stage(new ScreenViewport());
+        pauseSkin = new Skin(Gdx.files.classpath("texture/uiskin.json"));
+
+        TextButton resumeButton = new TextButton("Resume Game", pauseSkin);
+        TextButton exitButton = new TextButton("Save and Quit to Title", pauseSkin);
+
+        Table panel = new Table(pauseSkin);
+        panel.setBackground("default-window");
+        panel.add(new Label("Game Paused", pauseSkin)).pad(20f);
+        panel.row();
+        panel.add(resumeButton).width(300f).height(60f).pad(10f);
+        panel.row();
+        panel.add(exitButton).width(300f).height(60f).pad(10f).padBottom(20f);
+
+        Table overlay = new Table(pauseSkin);
+        overlay.setFillParent(true);
+        overlay.setBackground("dialogDim");
+        overlay.add(panel);
+        pauseStage.addActor(overlay);
+
+        resumeButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                setPaused(false);
+            }
+        });
+        exitButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                exitRequested = true;
+            }
+        });
+    }
+
+    private void setPaused(boolean paused) {
+        this.paused = paused;
+        if (paused) {
+            clientEngine.getInput().getMouseHandler().unlockMouse();
+        } else {
+            clientEngine.getInput().getMouseHandler().lockMouse();
+        }
+        Gdx.input.setInputProcessor(paused ? pauseStage : inputHandler);
+    }
+
+    private void exitToMenu() {
+        exitRequested = false;
+        dispose();
+        game.setScreen(new MenuScreen(game));
     }
 }
