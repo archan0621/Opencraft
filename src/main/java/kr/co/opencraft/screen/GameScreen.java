@@ -3,6 +3,7 @@ package kr.co.opencraft.screen;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -11,7 +12,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import java.util.ArrayList;
+import java.util.List;
 import kr.co.opencraft.engine.OpenCraftGame;
+import kr.co.opencraft.entity.Pig;
 import kr.co.opencraft.input.InputHandler;
 import kr.co.opencraft.ui.Hotbar;
 import kr.co.opencraft.ui.HotbarRenderer;
@@ -38,6 +42,8 @@ public class GameScreen implements Screen {
     private boolean paused;
     private boolean exitRequested;
     private boolean disposed;
+
+    private List<Pig> pigList = new ArrayList<>();
 
     public GameScreen(OpenCraftGame game, VoxeliteEngine engine, OpenCraftPlayer player) {
         this.game = game;
@@ -86,6 +92,15 @@ public class GameScreen implements Screen {
         clientEngine.setCameraController(cameraController);
 
         System.out.println("[GameScreen] Initialized with OpenCraft camera controller!");
+
+        Vector3 playerPosition = player.getPosition();
+        float x = playerPosition.x + 2f;
+        float z = playerPosition.z;
+        float y = coreEngine.getWorld().getChunkManager().getSurfaceHeight(x, z);
+
+        if (Float.isFinite(y)) {
+            pigList.add(new Pig(new Vector3(x, y, z)));
+        }
     }
 
     @Override
@@ -114,6 +129,27 @@ public class GameScreen implements Screen {
         long frameStart = PerformanceLogger.now();
         
         clientEngine.update(delta);
+
+        var physics = coreEngine.getPhysics();
+        for (Pig pig : pigList) {
+            pig.increaseDelta(delta, physics);
+            float beforeX = pig.getVelocity().x;
+            float beforeZ = pig.getVelocity().z;
+            physics.update(pig, delta);
+
+            // Contact with the ledge is expected until the pig rises above it.
+            if (pig.isJumpingToLedge()) {
+                continue;
+            }
+
+            if (beforeX != 0f && pig.getVelocity().x == 0f) {
+                System.out.println("돼지 X 이동이 막힘: " + pig.getPosition());
+                pig.waitAfterCollision();
+            } else if (beforeZ != 0f && pig.getVelocity().z == 0f) {
+                System.out.println("돼지 Z 이동이 막힘: " + pig.getPosition());
+                pig.waitAfterCollision();
+            }
+        }
 
         long afterUpdate = PerformanceLogger.now();
         
