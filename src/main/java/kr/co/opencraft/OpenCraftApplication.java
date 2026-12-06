@@ -11,7 +11,7 @@ public class OpenCraftApplication {
         config.setTitle("OpenCraft");
         config.setWindowedMode(1280, 720);
         config.useVsync(true);
-        config.setForegroundFPS(60);
+        config.setForegroundFPS(120);
 
         new Lwjgl3Application(new OpenCraftGame(), config);
     }
