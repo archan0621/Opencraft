@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import kr.co.opencraft.engine.OpenCraftGame;
 import kr.co.opencraft.entity.Pig;
+import kr.co.opencraft.entity.MobPathfinder;
 import kr.co.opencraft.input.InputHandler;
 import kr.co.opencraft.render.PigRenderer;
 import kr.co.opencraft.ui.Hotbar;
@@ -102,7 +103,8 @@ public class GameScreen implements Screen {
         float y = coreEngine.getWorld().getChunkManager().getSurfaceHeight(x, z);
 
         if (Float.isFinite(y)) {
-            pigList.add(new Pig(new Vector3(x, y, z)));
+            MobPathfinder pathfinder = new MobPathfinder(coreEngine.getWorld(), coreEngine.getPhysics());
+            pigList.add(new Pig(new Vector3(x, y, z), pathfinder));
         }
     }
 

@@ -30,8 +30,10 @@ class PigTest {
             pig.increaseDelta(0.1f, physics);
             physics.update(pig, 0.1f);
             assertEquals(initialX, pig.getPosition().x);
-            assertEquals(312f, pig.getFacingYaw(), 0.001f);
-            pig.increaseDelta(0.3f, physics);
+            assertTrue(pig.getFacingYaw() > 180f && pig.getFacingYaw() < 360f);
+            for (int frame = 0; frame < 180 && pig.getVelocity().isZero(); frame++) {
+                pig.increaseDelta(1f / 60f, physics);
+            }
             assertEquals(180f, pig.getFacingYaw(), 0.001f);
             assertTrue(pig.getVelocity().x < 0f);
             pig.waitAfterCollision();
@@ -70,7 +72,9 @@ class PigTest {
             assertTrue(pig.getVelocity().isZero());
             assertEquals(new Vector3(0, 0.5f, 0), pig.getPosition());
 
-            pig.increaseDelta(0.1f, physics);
+            for (int frame = 0; frame < 120 && Math.abs(pig.getFacingYaw() - 90f) > 0.001f; frame++) {
+                pig.increaseDelta(1f / 60f, physics);
+            }
             assertEquals(90f, pig.getFacingYaw(), 0.001f);
             assertTrue(pig.getVelocity().isZero());
             pig.increaseDelta(0.125f, physics);
@@ -83,17 +87,37 @@ class PigTest {
             physics.update(pig, 1f / 60f);
             assertTrue(pig.getPosition().y > 0.5f && pig.getPosition().y < 1.5f);
             assertTrue(pig.getPosition().z < 0f);
-            pig.increaseDelta(1f / 60f, physics);
-            physics.update(pig, 1f / 60f);
+            for (int frame = 0; frame < 12 && pig.getVelocity().z != 0f; frame++) {
+                pig.increaseDelta(1f / 60f, physics);
+                physics.update(pig, 1f / 60f);
+            }
             assertEquals(0f, pig.getVelocity().z);
             assertTrue(pig.isJumpingToLedge());
 
-            for (int i = 0; i < 45; i++) {
+            for (int i = 0; i < 120 && pig.isJumpingToLedge(); i++) {
                 pig.increaseDelta(1f / 60f, physics);
                 physics.update(pig, 1f / 60f);
             }
             assertEquals(1.5f, pig.getPosition().y, 0.001f);
             assertTrue(pig.getPosition().z < -0.5f);
+            assertTrue(pig.isOnGround());
+        } finally {
+            world.dispose();
+        }
+    }
+
+    @Test
+    void takesASupportedDropOutOfADeadEnd() {
+        World world = new World(new BlockManager());
+        try {
+            world.addBlock(new Vector3(0, 1, 0), 0);
+            world.addBlock(new Vector3(1, 0, 0), 0);
+            PhysicsSystem physics = new PhysicsSystem(world);
+            Pig pig = new Pig(new Vector3(0, 1.5f, 0));
+
+            pig.increaseDelta(2f, physics);
+            assertTrue(pig.getVelocity().x > 0f);
+            assertEquals(0f, pig.getVelocity().z);
             assertTrue(pig.isOnGround());
         } finally {
             world.dispose();
