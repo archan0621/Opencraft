@@ -1,13 +1,10 @@
 package kr.co.opencraft.entity;
 
 import com.badlogic.gdx.math.Vector3;
-import kr.co.voxelite.entity.Player;
+import kr.co.voxelite.entity.PlayerView;
+import kr.co.voxelite.physics.PhysicsBody;
 
-/**
- * OpenCraft-specific Player implementation with fly mode support.
- * Extends Voxelite engine's base Player with game-specific features.
- */
-public class OpenCraftPlayer extends Player {
+public class OpenCraftPlayer extends Mob implements PlayerView {
     public static final float BODY_HEIGHT = 1.8f;
     private static final float BODY_WIDTH = 0.6f;
     private static final float CAMERA_HEIGHT = 1.62f;
@@ -16,9 +13,20 @@ public class OpenCraftPlayer extends Player {
     public static final float FLY_SPEED = 8f;
     
     public OpenCraftPlayer(Vector3 startPosition) {
-        super(startPosition, BODY_WIDTH, BODY_HEIGHT, CAMERA_HEIGHT);
+        super(startPosition, BODY_WIDTH, BODY_HEIGHT);
     }
     
+    @Override
+    public PhysicsBody getBody() {
+        return this;
+    }
+
+    @Override
+    public Vector3 getEyePosition() {
+        Vector3 feet = getPosition();
+        return new Vector3(feet.x, feet.y + CAMERA_HEIGHT, feet.z);
+    }
+
     /**
      * Check if fly mode is enabled.
      */

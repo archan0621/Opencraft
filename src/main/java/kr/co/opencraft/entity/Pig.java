@@ -4,13 +4,12 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
 import java.util.ArrayList;
 import java.util.List;
-import kr.co.voxelite.entity.Entity;
 import kr.co.voxelite.physics.PhysicsSystem;
 
 /**
  * Author archan, write by hand Hello world, My name is pig
  */
-public class Pig extends Entity {
+public class Pig extends Mob {
     public static final float BODY_HEIGHT = 0.9f;
     private static final float BODY_WIDTH = 0.9f;
     private static final float CAMERA_HEIGHT = 0.82f;
