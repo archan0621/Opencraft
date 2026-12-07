@@ -136,11 +136,13 @@ public class GameScreen implements Screen {
         clientEngine.update(delta);
 
         var physics = coreEngine.getPhysics();
+        Vector3 playerEyes = player.getEyePosition();
         for (Pig pig : pigList) {
             pig.increaseDelta(delta, physics);
             float beforeX = pig.getVelocity().x;
             float beforeZ = pig.getVelocity().z;
             physics.update(pig, delta);
+            pig.updateLook(delta, playerEyes);
 
             // Contact with the ledge is expected until the pig rises above it.
             if (pig.isJumpingToLedge()) {

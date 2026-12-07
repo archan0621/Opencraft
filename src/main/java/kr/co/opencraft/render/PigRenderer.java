@@ -17,6 +17,7 @@ import com.badlogic.gdx.graphics.g3d.model.Node;
 import com.badlogic.gdx.graphics.g3d.utils.ModelBuilder;
 import com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BoxShapeBuilder;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Quaternion;
 import com.badlogic.gdx.math.Vector3;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -25,8 +26,10 @@ import kr.co.opencraft.entity.Pig;
 import kr.co.voxelient.camera.FPSCamera;
 
 public class PigRenderer {
-    private static final float WALK_CYCLE_DISTANCE = 0.9f;
+    private static final float MODEL_SCALE = 1.2f;
+    private static final float WALK_CYCLE_DISTANCE = 0.9f * MODEL_SCALE;
     private static final float LEG_SWING = 30f;
+    private static final String HEAD_ID = "head";
     private static final String[] LEG_IDS = {"front-left", "front-right", "rear-left", "rear-right"};
     private final Texture skin = new Texture(Gdx.files.internal("texture/entity/pig-skin.png"));
     private final ModelBatch batch = new ModelBatch();
@@ -68,23 +71,32 @@ public class PigRenderer {
         builder.begin();
         var skinParts = builder.part("skin", GL20.GL_TRIANGLES, attributes, coat);
         BoxShapeBuilder.build(skinParts, -0.11f, 0.43f, 0f, 0.66f, 0.40f, 0.46f); // torso
-        BoxShapeBuilder.build(skinParts, 0.27f, 0.53f, 0f, 0.32f, 0.33f, 0.34f); // head
-        BoxShapeBuilder.build(skinParts, 0.21f, 0.74f, -0.104f, 0.13f, 0.17f, 0.085f);
-        BoxShapeBuilder.build(skinParts, 0.21f, 0.74f, 0.104f, 0.13f, 0.17f, 0.085f);
         BoxShapeBuilder.build(skinParts, -0.436f, 0.52f, 0f, 0.13f, 0.065f, 0.069f); // tail
 
-        var muzzle = builder.part("muzzle", GL20.GL_TRIANGLES, attributes, snout);
-        BoxShapeBuilder.build(muzzle, 0.444f, 0.48f, 0f, 0.14f, 0.14f, 0.225f);
-        var features = builder.part("features", GL20.GL_TRIANGLES, attributes, face);
-        for (float side : new float[] {-1f, 1f}) {
-            BoxShapeBuilder.build(features, 0.35f, 0.59f, side * 0.172f, 0.055f, 0.048f, 0.018f); // eyes
-            BoxShapeBuilder.build(features, 0.515f, 0.483f, side * 0.05f, 0.012f, 0.034f, 0.030f); // nostrils
-        }
+        addHead(builder, attributes, coat, snout, face);
         addLeg(builder, attributes, coat, hooves, LEG_IDS[0], 0.10f, -0.155f);
         addLeg(builder, attributes, coat, hooves, LEG_IDS[1], 0.10f, 0.155f);
         addLeg(builder, attributes, coat, hooves, LEG_IDS[2], -0.30f, -0.155f);
         addLeg(builder, attributes, coat, hooves, LEG_IDS[3], -0.30f, 0.155f);
         return builder.end();
+    }
+
+    private void addHead(ModelBuilder builder, long attributes, Material coat, Material snout, Material face) {
+        Node head = builder.node();
+        head.id = HEAD_ID;
+        head.translation.set(0.15f, 0.50f, 0f);
+
+        var skinParts = builder.part("head-skin", GL20.GL_TRIANGLES, attributes, coat);
+        BoxShapeBuilder.build(skinParts, 0.12f, 0.03f, 0f, 0.32f, 0.33f, 0.34f); // head
+        BoxShapeBuilder.build(skinParts, 0.06f, 0.24f, -0.104f, 0.13f, 0.17f, 0.085f);
+        BoxShapeBuilder.build(skinParts, 0.06f, 0.24f, 0.104f, 0.13f, 0.17f, 0.085f);
+        var muzzle = builder.part("muzzle", GL20.GL_TRIANGLES, attributes, snout);
+        BoxShapeBuilder.build(muzzle, 0.294f, -0.02f, 0f, 0.14f, 0.14f, 0.225f);
+        var features = builder.part("features", GL20.GL_TRIANGLES, attributes, face);
+        for (float side : new float[] {-1f, 1f}) {
+            BoxShapeBuilder.build(features, 0.20f, 0.09f, side * 0.172f, 0.055f, 0.048f, 0.018f); // eyes
+            BoxShapeBuilder.build(features, 0.365f, -0.017f, side * 0.05f, 0.012f, 0.034f, 0.030f); // nostrils
+        }
     }
 
     private void addLeg(ModelBuilder builder, long attributes, Material coat, Material hooves,
@@ -100,12 +112,15 @@ public class PigRenderer {
 
     private static final class PigPose {
         private final ModelInstance instance;
+        private final Node head;
+        private final Quaternion pitch = new Quaternion();
         private final Node[] legs = new Node[LEG_IDS.length];
         private final Vector3 lastFeet;
         private float cycleDistance;
 
         PigPose(Model model, Vector3 feet) {
             instance = new ModelInstance(model);
+            head = instance.getNode(HEAD_ID);
             lastFeet = new Vector3(feet);
             for (int i = 0; i < legs.length; i++) {
                 legs[i] = instance.getNode(LEG_IDS[i]);
@@ -128,8 +143,12 @@ public class PigRenderer {
             legs[1].rotation.setFromAxis(Vector3.Z, -swing);
             legs[2].rotation.setFromAxis(Vector3.Z, -swing);
             legs[3].rotation.setFromAxis(Vector3.Z, swing);
+            head.rotation.setFromAxis(Vector3.Y, pig.getHeadYaw())
+                .mul(pitch.setFromAxis(Vector3.Z, pig.getHeadPitch()));
             instance.calculateTransforms();
-            instance.transform.setToRotation(Vector3.Y, pig.getFacingYaw()).setTranslation(feet);
+            instance.transform.setToRotation(Vector3.Y, pig.getFacingYaw())
+                .scale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE)
+                .setTranslation(feet);
         }
     }
 
