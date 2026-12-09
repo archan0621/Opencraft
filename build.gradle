@@ -23,10 +23,12 @@ application {
     mainClass = 'kr.co.opencraft.OpenCraftApplication'
 }
 
+def voxeliteVersion = providers.gradleProperty('voxeliteVersion').getOrElse('1.0-SNAPSHOT')
+
 dependencies {
-    implementation "kr.co.archan:voxelite:1.0-SNAPSHOT"
-    implementation "kr.co.archan:voxelient:1.0-SNAPSHOT"
-    implementation "kr.co.archan.lab:voxeliver:1.0-SNAPSHOT"
+    implementation "kr.co.archan:voxelite:${voxeliteVersion}"
+    implementation "kr.co.archan:voxelient:${voxeliteVersion}"
+    implementation "kr.co.archan.lab:voxeliver:${voxeliteVersion}"
     
     implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
     implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
@@ -45,7 +47,9 @@ test {
 }
 
 tasks.named('run', JavaExec) {
-    jvmArgs "-XstartOnFirstThread"
+    if (System.getProperty('os.name').startsWith('Mac')) {
+        jvmArgs '-XstartOnFirstThread'
+    }
 }
 
 tasks.register('runServer', JavaExec) {

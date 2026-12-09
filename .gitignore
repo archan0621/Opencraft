@@ -32,3 +32,6 @@ build/
 
 # Game saves
 saves/
+
+# Gradle Wrapper bootstrap
+!/gradle/wrapper/gradle-wrapper.jar
