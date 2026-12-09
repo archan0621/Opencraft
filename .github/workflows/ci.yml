@@ -1,0 +1,40 @@
+name: Composite build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Opencraft
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Opencraft
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10'
+      - run: ./scripts/bootstrap.sh
+      - run: gradle --no-daemon build :voxelite:test :voxelient:test :voxeliver:test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: junit-results
+          path: |
+            Opencraft/build/test-results/test/
+            voxelite/build/test-results/test/
+            voxelient/build/test-results/test/
+            voxeliver/build/test-results/test/
+          if-no-files-found: ignore
