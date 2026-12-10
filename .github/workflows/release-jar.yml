@@ -1,0 +1,53 @@
+name: Publish OpenCraft v0.0.1
+
+on:
+  push:
+    branches: [release/v0.0.1]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Opencraft
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10'
+      - name: Check out the verified engine revisions
+        run: |
+          Opencraft/scripts/bootstrap.sh
+          git -C voxelite checkout --detach 37499674e0e47d71ab780accd6b68efd1b767d06
+          git -C voxelient checkout --detach 713b3a1b0547e7c15c1e6758d208bf26466e0b6d
+          git -C voxeliver checkout --detach 95399da67be7e836735e1aa15b6635429cf3fd55
+      - name: Build and test
+        working-directory: Opencraft
+        run: gradle --no-daemon build installDist :voxelite:test :voxelient:test :voxeliver:test
+      - name: Assemble the runnable JAR
+        working-directory: Opencraft
+        run: |
+          mkdir -p build/release
+          python3 release/package.py build/install/opencraft/lib build/release/OpenCraft-0.0.1.jar
+          cd build/release
+          unzip -tq OpenCraft-0.0.1.jar
+          sha256sum OpenCraft-0.0.1.jar > OpenCraft-0.0.1.jar.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenCraft-0.0.1
+          path: Opencraft/build/release/
+      - name: Publish on GitHub
+        working-directory: Opencraft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.0.1 build/release/OpenCraft-0.0.1.jar build/release/OpenCraft-0.0.1.jar.sha256 \
+            --repo "$GITHUB_REPOSITORY" --target 71bdfec5e5305f44b0adacd0ae9d27406520a813 \
+            --title 'OpenCraft 0.0.1' --notes-file release/v0.0.1.md
