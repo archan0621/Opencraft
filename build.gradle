@@ -43,12 +43,12 @@ distributions {
     }
 }
 
-def voxeliteVersion = providers.gradleProperty('voxeliteVersion').getOrElse('1.0-SNAPSHOT')
+def voxeliteVersion = providers.gradleProperty('voxeliteVersion').getOrElse('0.1.0')
 
 dependencies {
-    implementation "kr.co.archan:voxelite:${voxeliteVersion}"
-    implementation "kr.co.archan:voxelient:${voxeliteVersion}"
-    implementation "kr.co.archan.lab:voxeliver:${voxeliteVersion}"
+    implementation "io.github.archan0621:voxelite:${voxeliteVersion}"
+    implementation "io.github.archan0621:voxelient:${voxeliteVersion}"
+    implementation "io.github.archan0621:voxeliver:${voxeliteVersion}"
     
     implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
     implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
