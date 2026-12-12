@@ -23,6 +23,26 @@ application {
     mainClass = 'kr.co.opencraft.OpenCraftApplication'
 }
 
+tasks.named('jar', Jar) {
+    from(['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md']) {
+        into 'META-INF'
+    }
+    from('third-party-licenses') {
+        into 'META-INF/third-party-licenses'
+    }
+}
+
+distributions {
+    main {
+        contents {
+            from('LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md')
+            from('third-party-licenses') {
+                into 'third-party-licenses'
+            }
+        }
+    }
+}
+
 def voxeliteVersion = providers.gradleProperty('voxeliteVersion').getOrElse('1.0-SNAPSHOT')
 
 dependencies {

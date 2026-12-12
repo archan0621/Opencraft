@@ -1,5 +1,7 @@
 # OpenCraft | Java voxel sandbox
 
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+
 OpenCraft is a Minecraft-style voxel sandbox game written in Java with LibGDX. It is the reference game for the Voxelite engine family and includes single-player terrain generation, block placement and breaking, local world saves, and multiplayer over a dedicated Netty server.
 
 | Project | Responsibility |
@@ -43,4 +45,6 @@ OpenCraft는 Voxelite 엔진 기반의 Java 복셀 샌드박스 게임입니다.
 
 ## License
 
-This repository does not declare a repository-wide license. Check with the maintainers before redistributing game code or bundled assets. The [terrain texture notes](docs/textures/README.md) describe asset provenance. Each engine module documents its own license.
+OpenCraft's project-authored source code is licensed under the [Apache License, Version 2.0 (Apache-2.0)](LICENSE). Game assets and the two terrain noise files listed in the third-party notices are outside this grant.
+
+See [NOTICE](NOTICE) for project attribution and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party terms.
