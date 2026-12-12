@@ -26,7 +26,7 @@ cd Opencraft
 
 The bootstrap creates `../voxelite`, `../voxelient` and `../voxeliver` and reuses existing sibling Git checkouts. Gradle builds the local sources through the composite declared in [settings.gradle](settings.gradle). For a specific change spanning repositories, check out the corresponding revisions in each sibling before building.
 
-The composite resolves the three local engine builds at the `io.github.archan0621` group and `0.1.0` release-candidate version. OpenCraft itself is the reference game. See the [engine release guide](https://github.com/archan0621/voxelite/blob/main/docs/release-and-discovery.md) for local Maven staging.
+The composite resolves the three local engine builds at the `io.github.archan0621` group and `0.1.0` version. For engine-only projects, see the [Maven Central installation guide](https://archan0621.github.io/voxelite/getting-started/).
 
 ## Run the game or dedicated server
 
